@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content="Lista de tarefas com Garuda, SQLite e Bootstrap" />
+        <title>Swift, Garuda e SQLite</title>
+        <link rel="icon" href="/static/favicon.png" type="image/png" />
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    </head>
+
+    <body class="bg-light">
+        <div class="container py-5">
+            <h1 class="mb-4 text-center">Lista de tarefas com Swift, Garuda, SQLite e Bootstrap</h1>
+
+            <div id="error" class="alert alert-danger d-none" role="alert"></div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form id="task-form" class="row g-2 align-items-center">
+                        <div class="input-group mb-3">
+                            <input
+                                type="text"
+                                id="task-title"
+                                class="form-control"
+                                placeholder="Digite o título da tarefa"
+                                aria-label="Título da tarefa"
+                                required
+                            />
+                        </div>
+                        <div class="input-group mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="task-done" />
+                                <label class="form-check-label" for="task-done">
+                                    Já concluída
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" id="task-submit" class="btn btn-primary">
+                            Adicionar
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Tarefas</h5>
+                    <ul id="task-list" class="list-group">
+                        <!-- As tarefas são inseridas aqui pelo JavaScript -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+        <script>
+            // A página é servida pelo próprio Garuda, então a API está na mesma
+            // origem: um caminho relativo basta, sem CORS e sem fixar host/porta.
+            const API = "/tasks";
+
+            const taskForm = document.getElementById("task-form");
+            const taskTitle = document.getElementById("task-title");
+            const taskDone = document.getElementById("task-done");
+            const taskSubmit = document.getElementById("task-submit");
+            const taskList = document.getElementById("task-list");
+            const errorBox = document.getElementById("error");
+
+            function showError(message) {
+                errorBox.textContent = message;
+                errorBox.classList.remove("d-none");
+            }
+
+            function clearError() {
+                errorBox.classList.add("d-none");
+            }
+
+            // Chama a API e converte qualquer resposta de erro em uma exceção
+            // com a mensagem do servidor ({"error": "..."}).
+            async function request(url, options = {}) {
+                const headers = options.body ? { "Content-Type": "application/json" } : {};
+                const response = await fetch(url, { ...options, headers });
+
+                if (!response.ok) {
+                    let message = `Erro ${response.status}`;
+                    try {
+                        const body = await response.json();
+                        if (body.error) message = body.error;
+                    } catch {
+                        // Resposta sem corpo JSON: fica a mensagem padrão.
+                    }
+                    throw new Error(message);
+                }
+                return response.status === 204 ? null : response.json();
+            }
+
+            // Lista (GET /tasks).
+            async function loadTasks() {
+                try {
+                    const tasks = await request(API);
+                    renderTasks(tasks);
+                } catch (error) {
+                    showError(`Não foi possível carregar as tarefas: ${error.message}`);
+                }
+            }
+
+            function renderTasks(tasks) {
+                taskList.replaceChildren();
+
+                if (tasks.length === 0) {
+                    const empty = document.createElement("li");
+                    empty.className = "list-group-item text-muted";
+                    empty.textContent = "Nenhuma tarefa ainda. Adicione a primeira acima.";
+                    taskList.appendChild(empty);
+                    return;
+                }
+
+                for (const task of tasks) {
+                    const item = document.createElement("li");
+                    item.className = "list-group-item d-flex align-items-center gap-2";
+
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.checked = task.done;
+                    checkbox.className = "form-check-input mt-0";
+                    checkbox.setAttribute("aria-label", "Concluída");
+
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.value = task.title;
+                    input.className = "form-control";
+                    input.setAttribute("aria-label", "Título da tarefa");
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.type = "button";
+                    deleteButton.className = "btn btn-danger btn-sm";
+                    deleteButton.textContent = "Remover";
+
+                    const syncStyle = () => {
+                        input.classList.toggle("text-decoration-line-through", checkbox.checked);
+                        input.classList.toggle("text-muted", checkbox.checked);
+                    };
+                    syncStyle();
+
+                    const save = () => {
+                        syncStyle();
+                        updateTask(task.id, input.value, checkbox.checked);
+                    };
+                    input.addEventListener("change", save);
+                    checkbox.addEventListener("change", save);
+                    deleteButton.addEventListener("click", () => deleteTask(task.id));
+
+                    item.append(checkbox, input, deleteButton);
+                    taskList.appendChild(item);
+                }
+            }
+
+            // Cria (POST /tasks).
+            taskForm.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const title = taskTitle.value.trim();
+                if (!title) return;
+
+                clearError();
+                taskSubmit.disabled = true;
+                try {
+                    await request(API, {
+                        method: "POST",
+                        body: JSON.stringify({ title, done: taskDone.checked }),
+                    });
+                    taskForm.reset();
+                } catch (error) {
+                    showError(`Não foi possível adicionar a tarefa: ${error.message}`);
+                } finally {
+                    taskSubmit.disabled = false;
+                }
+                await loadTasks();
+            });
+
+            // Atualiza (PUT /tasks/:id). Em caso de erro, recarrega a lista
+            // para a tela voltar ao que está de fato salvo no banco.
+            async function updateTask(id, title, done) {
+                clearError();
+                try {
+                    await request(`${API}/${id}`, {
+                        method: "PUT",
+                        body: JSON.stringify({ title: title.trim(), done }),
+                    });
+                } catch (error) {
+                    showError(`Não foi possível salvar a tarefa: ${error.message}`);
+                    await loadTasks();
+                }
+            }
+
+            // Remove (DELETE /tasks/:id).
+            async function deleteTask(id) {
+                clearError();
+                try {
+                    await request(`${API}/${id}`, { method: "DELETE" });
+                } catch (error) {
+                    showError(`Não foi possível remover a tarefa: ${error.message}`);
+                }
+                await loadTasks();
+            }
+
+            loadTasks();
+        </script>
+    </body>
+</html>
