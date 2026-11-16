@@ -2,7 +2,7 @@ import Garuda
 
 // Sem `import Foundation`: o Garuda não usa.
 
-struct TodoTask: Codable, Sendable {
+struct Task: Codable, Sendable {
     let id: Int
     var title: String
     var done: Bool

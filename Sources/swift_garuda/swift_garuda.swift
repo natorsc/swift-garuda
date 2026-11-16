@@ -15,7 +15,7 @@ struct SwiftGaruda {
         let app = Application()
 
         app.state { _ in
-            let db = try SQLiteDatabase(SQLiteConfiguration(path: "app.db"))
+            let db = try SQLiteDatabase(SQLiteConfiguration(path: "data/app.db"))
             try await db.migrate(appMigrations)   // cria a tabela na primeira vez
             return db
         }
