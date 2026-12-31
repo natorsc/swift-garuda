@@ -20,11 +20,21 @@ Um modelo inicial para a criação de aplicativos web com **Swift 6.4**, o frame
 
 ## ▶️ Como executar
 
+### Desenvolvimento (SQLite3)
+
 ```bash
 swift run
 ```
 
 Por padrão, o banco SQLite é criado automaticamente em `data/app.db` (ou no caminho definido pela variável de ambiente `DATABASE_PATH`).
+
+### Produção (Docker + PostgreSQL)
+
+```bash
+docker compose up --build
+```
+
+Quando `DATABASE_URL` está definida (como no `docker-compose.yml`), a aplicação utiliza automaticamente **PostgreSQL** via `GarudaPostgres`.
 
 ### Testes
 

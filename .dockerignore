@@ -1,0 +1,16 @@
+.build*
+.swiftpm
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+data/
+docs/
+Tests/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite*
+*.zip
