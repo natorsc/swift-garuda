@@ -1,6 +1,6 @@
 // Só acrescente itens ao final. Nunca altere um script que já rodou:
-// o SQLite guarda quantos scripts foram aplicados em `user_version`.
-public let appMigrations: [String] = [
+// o driver guarda quantos scripts foram aplicados.
+public let sqliteMigrations: [String] = [
     """
     create table tasks (
         id integer primary key autoincrement,
@@ -8,4 +8,16 @@ public let appMigrations: [String] = [
         done integer not null default 0
     )
     """
+]
+
+public let postgresMigrations: [[String]] = [
+    [
+        """
+        create table tasks (
+            id integer generated always as identity primary key,
+            title text not null,
+            done boolean not null default false
+        )
+        """
+    ]
 ]

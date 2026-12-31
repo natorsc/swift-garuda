@@ -18,6 +18,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Garuda", package: "garuda"),
                 .product(name: "GarudaSQLite", package: "garuda"),
+                .product(name: "GarudaPostgres", package: "garuda"),
             ],
             swiftSettings: swiftSettings
         ),
