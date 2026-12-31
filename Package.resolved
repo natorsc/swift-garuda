@@ -1,13 +1,13 @@
 {
-  "originHash" : "adfbe1c917e6731d3c6df9d8715ea9770438922bcf7c2c3a60c80dc8ba5a46b7",
+  "originHash" : "6f7f145c9efe1ea27a40799ad41a36e5289471ddccdbdcd11d4df4c128cabeee",
   "pins" : [
     {
       "identity" : "garuda",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grepjava/garuda",
       "state" : {
-        "revision" : "67f4570c0eb7266146fd31db6aa1ddda272a864c",
-        "version" : "2.2.0"
+        "revision" : "42b6485df91d0ec6bc655b1445d1b119ee6ebe06",
+        "version" : "2.2.1"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-distributed-tracing",
       "state" : {
-        "revision" : "789663680a3a4767e698be46bc154a3bc5c64fef",
-        "version" : "1.7.3"
+        "revision" : "d9acf0253296504eb10d8f961ed79b8dddf83ac2",
+        "version" : "1.8.0"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grepjava/vega.git",
       "state" : {
-        "revision" : "8fbbddd150471e949c6b825443cdda23bc9666c8",
-        "version" : "1.1.0"
+        "revision" : "58941d8f63a475e9e5e7db55714aee5daff0b7be",
+        "version" : "1.1.1"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/grepjava/vega-db.git",
       "state" : {
-        "revision" : "36d76f8504782530d22fb2d7b149a7112ba8a5c9",
-        "version" : "0.3.0"
+        "revision" : "bdc89bdec18102c2d15b56cdc5061680e62fde3c",
+        "version" : "0.3.1"
       }
     }
   ],
